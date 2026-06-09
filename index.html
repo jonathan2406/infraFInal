@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Práctica Examen Final · Infraestructura Tecnológica</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent2: #a78bfa;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+      --soft: rgba(255,255,255,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e3a8a 0, transparent 34%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 70px; }
+    header {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.05; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 1rem; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,.7);
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .notice {
+      border: 1px solid rgba(96,165,250,.35);
+      background: rgba(96,165,250,.11);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: #bfdbfe;
+      margin: 14px 0 18px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1.35fr .65fr; align-items: start; } }
+    .card {
+      border: 1px solid var(--border);
+      background: rgba(17,24,39,.86);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.25);
+      overflow: hidden;
+    }
+    .card-body { padding: 18px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .qnum { color: var(--accent); font-weight: 800; letter-spacing: .02em; }
+    .cat { color: var(--muted); font-size: .9rem; border: 1px solid var(--border); padding: 5px 8px; border-radius: 999px; }
+    .question { font-size: 1.25rem; line-height: 1.35; margin: 10px 0 18px; font-weight: 750; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1.35;
+      transition: transform .08s ease, background .15s ease, border .15s ease;
+    }
+    .option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); background: rgba(96,165,250,.12); }
+    .option:disabled { cursor: default; opacity: .98; }
+    .option.correct { border-color: rgba(34,197,94,.8); background: rgba(34,197,94,.16); }
+    .option.wrong { border-color: rgba(239,68,68,.8); background: rgba(239,68,68,.16); }
+    .letter { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.08); margin-right: 8px; font-weight: 800; }
+    .feedback {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { border-color: rgba(34,197,94,.7); background: rgba(34,197,94,.12); }
+    .feedback.bad { border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.12); }
+    .feedback.warn { border-color: rgba(245,158,11,.7); background: rgba(245,158,11,.12); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button, select { font: inherit; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: white; }
+    .btn:hover { filter: brightness(1.08); }
+    .side-title { font-weight: 850; margin: 0 0 10px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .stat .label { color: var(--muted); font-size: .85rem; }
+    .stat .num { font-size: 1.35rem; font-weight: 900; margin-top: 2px; }
+    .select-row { display: grid; gap: 8px; margin-top: 14px; }
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .small { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    details { margin-top: 18px; }
+    summary { cursor: pointer; font-weight: 850; padding: 13px 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+    table { border-collapse: collapse; width: 100%; min-width: 780px; background: rgba(17,24,39,.92); }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { background: rgba(96,165,250,.12); color: #dbeafe; position: sticky; top: 0; }
+    tr:hover td { background: rgba(255,255,255,.035); }
+    .answer { color: #86efac; font-weight: 800; }
+    .problem { color: #fcd34d; font-weight: 800; }
+    .footer-note { color: var(--muted); margin-top: 18px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Práctica Examen Final · Infraestructura Tecnológica</h1>
+      <p class="subtitle">60 preguntas de selección múltiple con única respuesta, basadas en las diapositivas del curso. Responde, lee la explicación y avanza. Profesor: David Esteban Sierra Tobón · Universidad de Medellín.</p>
+      <div class="pill-row">
+        <span class="pill">60 preguntas</span>
+        <span class="pill">15 por bloque</span>
+        <span class="pill">Selección múltiple</span>
+        <span class="pill">Explicación inmediata</span>
+      </div>
+    </header>
+
+    <div class="notice"><strong>Estructura del examen:</strong> 15 preguntas del <strong>Módulo 1</strong>, 15 del <strong>Módulo 2</strong>, 15 del <strong>Módulo 3</strong> y 15 de los <strong>Laboratorios 3 y 4</strong> (GPO y Backup). Usa el filtro por bloque para estudiar tema a tema.</div>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-body">
+          <div class="topline">
+            <div class="qnum" id="qnum">Pregunta 1</div>
+            <div class="cat" id="cat">Tema</div>
+          </div>
+          <div class="question" id="question"></div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="actions">
+            <button class="btn primary" id="nextBtn">Siguiente</button>
+            <button class="btn" id="prevBtn">Anterior</button>
+            <button class="btn" id="revealBtn">Mostrar respuesta</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="card-body">
+          <p class="side-title">Panel de práctica</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="label">Respondidas</div><div class="num" id="answered">0</div></div>
+            <div class="stat"><div class="label">Correctas</div><div class="num" id="correct">0</div></div>
+            <div class="stat"><div class="label">Incorrectas</div><div class="num" id="wrong">0</div></div>
+            <div class="stat"><div class="label">Puntaje</div><div class="num" id="score">0%</div></div>
+          </div>
+          <div class="select-row">
+            <label class="small" for="categoryFilter">Filtrar por bloque</label>
+            <select id="categoryFilter">
+              <option value="Todos">Todos</option>
+              <option value="Módulo 1">Módulo 1</option>
+              <option value="Módulo 2">Módulo 2</option>
+              <option value="Módulo 3">Módulo 3</option>
+              <option value="Laboratorios">Laboratorios 3 y 4</option>
+            </select>
+            <button class="btn" id="shuffleBtn">Mezclar preguntas</button>
+            <button class="btn" id="wrongOnlyBtn">Repasar falladas</button>
+            <button class="btn" id="resetBtn">Reiniciar todo</button>
+          </div>
+          <p class="small" style="margin-top:14px;">Consejo: primero hazlo en orden por bloques; luego usa “mezclar” y “repasar falladas” para reforzar.</p>
+        </div>
+      </aside>
+    </main>
+
+    <details open>
+      <summary>Ver lista completa de respuestas</summary>
+      <div class="table-wrap">
+        <table id="answerTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Bloque</th>
+              <th>Pregunta</th>
+              <th>Respuesta correcta</th>
+              <th>Explicación rápida</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+
+    <p class="footer-note">Banco de práctica generado a partir de las diapositivas del curso (Unidades I–III y Laboratorios). Úsalo solo para estudiar.</p>
+  </div>
+
+  <script>
+    const allQuestions = [
+  /* ===================== MÓDULO 1 ===================== */
+  {
+    "n": 1,
+    "q": "¿Qué significa la sigla CPD en el contexto de infraestructura tecnológica?",
+    "opts": {
+      "a": "Centro de Procesamiento de Datos",
+      "b": "Control de Procesos Digitales",
+      "c": "Configuración Personal de Dispositivos",
+      "d": "Central de Protección de Datos"
+    },
+    "ans": "a",
+    "exp": "CPD = Centro de Procesamiento de Datos, también llamado Data Center: instalación que da acceso compartido a aplicaciones y datos mediante infraestructura de red, cómputo y almacenamiento.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "A. Centro de Procesamiento de Datos"
+  },
+  {
+    "n": 2,
+    "q": "¿Qué nivel de Tier de un Data Center es tolerante a fallos y ofrece la mayor disponibilidad (99.995%)?",
+    "opts": {
+      "a": "Tier I",
+      "b": "Tier II",
+      "c": "Tier III",
+      "d": "Tier IV"
+    },
+    "ans": "d",
+    "exp": "El Tier IV (tolerante a fallos) tiene disponibilidad de 99.995%, con múltiples líneas activas y redundancia 2(N+1). Tier I=99.671%, II=99.741%, III=99.982%.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "D. Tier IV"
+  },
+  {
+    "n": 3,
+    "q": "¿Cuál es la función principal de un UPS en un Data Center?",
+    "opts": {
+      "a": "Refrigerar los servidores",
+      "b": "Suministrar energía ininterrumpida ante cortes y picos de tensión",
+      "c": "Filtrar el tráfico de red",
+      "d": "Detectar incendios"
+    },
+    "ans": "b",
+    "exp": "UPS (Uninterruptible Power Supply / Sistema de Alimentación Ininterrumpida) protege contra cortes de energía cortos y suministro inestable (sobrecargas) mientras entra la planta diésel.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. Suministrar energía ininterrumpida ante cortes y picos de tensión"
+  },
+  {
+    "n": 4,
+    "q": "¿Qué nivel RAID utiliza únicamente 'striping' (división de datos), sin redundancia, de modo que si falla un disco se pierde toda la información?",
+    "opts": {
+      "a": "RAID 0",
+      "b": "RAID 1",
+      "c": "RAID 5",
+      "d": "RAID 10"
+    },
+    "ans": "a",
+    "exp": "RAID 0 (striping) busca velocidad, no redundancia. Mínimo 2 discos; si falla cualquiera se pierde todo. RAID 1 es espejo, RAID 5 tiene paridad distribuida y RAID 10 combina espejo + striping.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "A. RAID 0"
+  },
+  {
+    "n": 5,
+    "q": "¿Cuántos discos como mínimo requiere un RAID 5 y cuántos fallos simultáneos tolera?",
+    "opts": {
+      "a": "2 discos, tolera 2 fallos",
+      "b": "3 discos, tolera el fallo de 1 disco a la vez",
+      "c": "4 discos, no tolera fallos",
+      "d": "2 discos, no tolera fallos"
+    },
+    "ans": "b",
+    "exp": "RAID 5 usa paridad distribuida entre todos los discos; requiere mínimo 3 discos y solo tolera el fallo de UN disco a la vez (si fallan dos, se pierde todo).",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. 3 discos, tolera el fallo de 1 disco a la vez"
+  },
+  {
+    "n": 6,
+    "q": "¿Qué representa el acrónimo AAA en el control de acceso?",
+    "opts": {
+      "a": "Acceso, Administración y Auditoría",
+      "b": "Autenticación, Autorización y Accounting (Contabilización)",
+      "c": "Análisis, Alerta y Acción",
+      "d": "Autorización, Acceso y Almacenamiento"
+    },
+    "ans": "b",
+    "exp": "AAA = Authentication, Authorization, Accounting. Protocolos AAA típicos: RADIUS, DIAMETER, TACACS y TACACS+.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. Autenticación, Autorización y Accounting (Contabilización)"
+  },
+  {
+    "n": 7,
+    "q": "¿Qué puerto TCP/IP utiliza por defecto el protocolo LDAP?",
+    "opts": {
+      "a": "Puerto 80",
+      "b": "Puerto 443",
+      "c": "Puerto 389",
+      "d": "Puerto 25"
+    },
+    "ans": "c",
+    "exp": "LDAP (Lightweight Directory Access Protocol) usa el puerto TCP/IP 389 para acceder a un servicio de directorio jerárquico. LDAPS (con TLS) usa el 636.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "C. Puerto 389"
+  },
+  {
+    "n": 8,
+    "q": "En la jerarquía de Active Directory, ¿cuál es el nivel más alto y constituye el límite de seguridad de la organización?",
+    "opts": {
+      "a": "El Dominio",
+      "b": "La Unidad Organizativa (OU)",
+      "c": "El Árbol (Tree)",
+      "d": "El Bosque (Forest)"
+    },
+    "ans": "d",
+    "exp": "El Bosque (Forest) es el nivel más alto de la jerarquía de AD y el límite de seguridad de la organización. El árbol agrupa dominios; el dominio controla la replicación; la OU controla la seguridad/delegación.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "D. El Bosque (Forest)"
+  },
+  {
+    "n": 9,
+    "q": "¿Cuál es el orden jerárquico correcto de procesamiento de las GPO (Directivas de Grupo)?",
+    "opts": {
+      "a": "OU → Dominio → Sitio → Local",
+      "b": "Local → Sitio → Dominio → OU",
+      "c": "Dominio → OU → Local → Sitio",
+      "d": "Sitio → Local → OU → Dominio"
+    },
+    "ans": "b",
+    "exp": "El orden de procesamiento de las GPO es: 1) Grupo Local → 2) Sitio → 3) Dominio → 4) OU. La última aplicada (la de la OU) prevalece en caso de conflicto.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. Local → Sitio → Dominio → OU"
+  },
+  {
+    "n": 10,
+    "q": "¿Qué tipo de hipervisor se ejecuta directamente sobre el hardware del host, sin un sistema operativo por debajo?",
+    "opts": {
+      "a": "Hipervisor Tipo 1 (bare metal)",
+      "b": "Hipervisor Tipo 2 (alojado/hosted)",
+      "c": "Hipervisor Tipo 3",
+      "d": "Hipervisor virtualizado"
+    },
+    "ans": "a",
+    "exp": "El hipervisor Tipo 1 ('bare metal') se ejecuta directamente sobre el hardware (ej. ESXi, Hyper-V). El Tipo 2 ('alojado') corre como software sobre un sistema operativo (ej. VirtualBox, VMware Workstation).",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "A. Hipervisor Tipo 1 (bare metal)"
+  },
+  {
+    "n": 11,
+    "q": "En el modelo de nube donde el proveedor entrega recursos de cómputo (servidores virtuales, almacenamiento y redes) bajo demanda y el cliente gestiona el sistema operativo y las aplicaciones, ¿de qué modelo se trata?",
+    "opts": {
+      "a": "SaaS",
+      "b": "PaaS",
+      "c": "IaaS",
+      "d": "On-Premises"
+    },
+    "ans": "c",
+    "exp": "IaaS (Infrastructure as a Service) entrega infraestructura escalable bajo demanda; el cliente gestiona app, datos, runtime, middleware y SO, y el proveedor la virtualización, servidores, storage y red. Ejemplos: AWS, Azure, Google Cloud.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "C. IaaS"
+  },
+  {
+    "n": 12,
+    "q": "En el modelo SaaS (Software as a Service), ¿quién administra el hardware, el middleware y las aplicaciones?",
+    "opts": {
+      "a": "El cliente gestiona todo",
+      "b": "El proveedor gestiona todo (el cliente solo usa el software)",
+      "c": "El cliente gestiona las aplicaciones y el proveedor el hardware",
+      "d": "Ninguno; es responsabilidad compartida al 50%"
+    },
+    "ans": "b",
+    "exp": "En SaaS el proveedor administra todo el hardware y software (middleware, apps, seguridad, actualizaciones) y lo pone a disposición por Internet; el cliente solo consume el software (ej. correo web).",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. El proveedor gestiona todo (el cliente solo usa el software)"
+  },
+  {
+    "n": 13,
+    "q": "Según la norma EIA/TIA 568A, ¿cuál es la distancia máxima del cableado horizontal desde el equipo del usuario hasta el conmutador?",
+    "opts": {
+      "a": "100 metros",
+      "b": "90 metros",
+      "c": "50 metros",
+      "d": "300 metros"
+    },
+    "ans": "b",
+    "exp": "El cableado horizontal tiene una distancia máxima de 90 metros (más 10 m de holgura en el cuarto de telecomunicaciones), según la norma EIA/TIA 568A.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "B. 90 metros"
+  },
+  {
+    "n": 14,
+    "q": "Respecto a las particiones de un disco, ¿cuál afirmación sobre la partición extendida es correcta?",
+    "opts": {
+      "a": "Pueden existir hasta 4 particiones extendidas por disco",
+      "b": "Soporta un sistema de archivos directamente",
+      "c": "Solo puede existir una por disco y sirve para contener unidades lógicas en su interior",
+      "d": "Siempre es la partición activa de arranque"
+    },
+    "ans": "c",
+    "exp": "Solo puede existir UNA partición extendida por disco; su única función es contener unidades/particiones lógicas y es el único tipo de partición que NO soporta un sistema de archivos directamente.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "C. Solo puede existir una por disco y sirve para contener unidades lógicas en su interior"
+  },
+  {
+    "n": 15,
+    "q": "¿Cuál es el sistema de archivos predeterminado de los sistemas operativos Windows modernos?",
+    "opts": {
+      "a": "ext4",
+      "b": "APFS",
+      "c": "NTFS",
+      "d": "ZFS"
+    },
+    "ans": "c",
+    "exp": "Windows usa NTFS como sistema de archivos principal (además de FAT32 y exFAT). ext4 es típico de Linux, APFS de macOS y ZFS de Solaris/FreeBSD.",
+    "cat": "Módulo 1",
+    "problematic": false,
+    "answerLabel": "C. NTFS"
+  },
+
+  /* ===================== MÓDULO 2 ===================== */
+  {
+    "n": 16,
+    "q": "¿Cuáles protocolos utiliza típicamente la supervisión SIN agente (agentless) para transmitir datos?",
+    "opts": {
+      "a": "HTTP, FTP y SMTP",
+      "b": "SNMP, WMI y NetFlow",
+      "c": "TCP, UDP e ICMP",
+      "d": "SSH, Telnet y RDP"
+    },
+    "ans": "b",
+    "exp": "La supervisión sin agente transmite datos con protocolos como SNMP, WMI (Windows Management Instrumentation) y NetFlow, sin instalar software adicional en los dispositivos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. SNMP, WMI y NetFlow"
+  },
+  {
+    "n": 17,
+    "q": "¿Qué significa la sigla SOC en el contexto de operaciones de seguridad?",
+    "opts": {
+      "a": "Service Operations Control",
+      "b": "Security Operations Center (Centro de Operaciones de Seguridad)",
+      "c": "System Online Control",
+      "d": "Software Operations Console"
+    },
+    "ans": "b",
+    "exp": "SOC = Security Operations Center. Se encarga de prevención y monitoreo proactivo, gestión de alertas, respuesta a incidentes, gestión de logs y cumplimiento.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Security Operations Center (Centro de Operaciones de Seguridad)"
+  },
+  {
+    "n": 18,
+    "q": "¿Qué significa la sigla NOC?",
+    "opts": {
+      "a": "Network Operations Center (Centro de Operaciones de Red)",
+      "b": "New Online Connection",
+      "c": "Network Output Control",
+      "d": "Node Operation Code"
+    },
+    "ans": "a",
+    "exp": "NOC = Network Operations Center: sala exclusiva del personal de operaciones con herramientas para monitorear, administrar, mantener y asegurar los recursos informáticos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "A. Network Operations Center (Centro de Operaciones de Red)"
+  },
+  {
+    "n": 19,
+    "q": "El KPI de gestión 'MTTR', clave para evaluar la operación de un NOC, significa:",
+    "opts": {
+      "a": "Maximum Time To Respond",
+      "b": "Mean Time To Repair (Tiempo Medio de Reparación)",
+      "c": "Minimum Transfer Time Rate",
+      "d": "Main Traffic Throughput Ratio"
+    },
+    "ans": "b",
+    "exp": "MTTR = Mean Time To Repair (tiempo medio de reparación). Es un KPI de gestión que mide cuánto se tarda, en promedio, en reparar una falla.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Mean Time To Repair (Tiempo Medio de Reparación)"
+  },
+  {
+    "n": 20,
+    "q": "¿Cuáles son las cuatro capacidades organizacionales de la ciber-resiliencia?",
+    "opts": {
+      "a": "Identificar, proteger, detectar y responder",
+      "b": "Anticipar, resistir, recuperar y evolucionar",
+      "c": "Planear, hacer, verificar y actuar",
+      "d": "Prevenir, alertar, contener y eliminar"
+    },
+    "ans": "b",
+    "exp": "La ciber-resiliencia es la capacidad de anticipar, resistir, recuperar y evolucionar frente a condiciones adversas o ataques a los recursos cibernéticos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Anticipar, resistir, recuperar y evolucionar"
+  },
+  {
+    "n": 21,
+    "q": "¿Qué es WebRTC en el contexto de las Comunicaciones Unificadas?",
+    "opts": {
+      "a": "Un protocolo de cifrado de correo electrónico",
+      "b": "Un proyecto de código abierto que permite comunicaciones en tiempo real en el navegador sin plug-ins, mediante una API de JavaScript",
+      "c": "Un servidor de bases de datos",
+      "d": "Un estándar de cableado estructurado"
+    },
+    "ans": "b",
+    "exp": "WebRTC (Web Real-Time Communications) es un proyecto open source que permite voz, video y chat en tiempo real entre navegadores sin plug-ins, mediante una API de JavaScript. Soporta el codec VP8 y usa un servidor STUN.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Un proyecto de código abierto que permite comunicaciones en tiempo real en el navegador sin plug-ins, mediante una API de JavaScript"
+  },
+  {
+    "n": 22,
+    "q": "¿Qué tipo de servidor utiliza WebRTC para sincronizar las conexiones entre los nodos (navegadores)?",
+    "opts": {
+      "a": "Servidor DNS",
+      "b": "Servidor DHCP",
+      "c": "Servidor STUN",
+      "d": "Servidor proxy"
+    },
+    "ans": "c",
+    "exp": "WebRTC usa un Servidor de Conferencias Web junto con un Servidor STUN para entregar la página inicial y sincronizar las conexiones entre los nodos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "C. Servidor STUN"
+  },
+  {
+    "n": 23,
+    "q": "¿Qué significa UCaaS?",
+    "opts": {
+      "a": "Unified Communications as a Service (Comunicaciones Unificadas como Servicio)",
+      "b": "Universal Cloud Access and Services",
+      "c": "Unified Control and Administration System",
+      "d": "User Cloud Application Server"
+    },
+    "ans": "a",
+    "exp": "UCaaS = Unified Communications as a Service: comunicaciones unificadas entregadas como servicio en la nube (voz, video, chat) accesibles desde cualquier dispositivo.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "A. Unified Communications as a Service (Comunicaciones Unificadas como Servicio)"
+  },
+  {
+    "n": 24,
+    "q": "¿Cuál es el propósito principal de las Comunicaciones Unificadas (CU) en una empresa?",
+    "opts": {
+      "a": "Reemplazar por completo a los servidores de archivos",
+      "b": "Unificar y coordinar las distintas formas de comunicación (voz, chat, correo, video) para mejorar la eficiencia y la colaboración",
+      "c": "Cifrar todo el tráfico de Internet",
+      "d": "Sustituir a los sistemas operativos"
+    },
+    "ans": "b",
+    "exp": "Las CU unifican llamadas, conferencias web, mensajería y correo para compartir información y colaborar en tiempo real, potenciando la eficiencia de los empleados y la experiencia del cliente ('cualquier dispositivo, cualquier actividad, cualquier lugar').",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Unificar y coordinar las distintas formas de comunicación (voz, chat, correo, video) para mejorar la eficiencia y la colaboración"
+  },
+  {
+    "n": 25,
+    "q": "Un ataque que sobrecarga los recursos de un sistema de comunicaciones para dejarlo inaccesible se conoce como:",
+    "opts": {
+      "a": "Phishing",
+      "b": "Robo de servicio",
+      "c": "DoS (Denegación de Servicio)",
+      "d": "Ingeniería social"
+    },
+    "ans": "c",
+    "exp": "Un ataque DoS (Denial of Service / Denegación de Servicio) sobrecarga los recursos para dejar el servicio inaccesible. Es una de las amenazas habituales en las Comunicaciones Unificadas.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "C. DoS (Denegación de Servicio)"
+  },
+  {
+    "n": 26,
+    "q": "¿Cuántos niveles de madurez de ciber-resiliencia existen y cuál es el nivel más alto?",
+    "opts": {
+      "a": "3 niveles; el más alto es 'Definido'",
+      "b": "5 niveles; el más alto es 'En optimización' (best in class)",
+      "c": "4 niveles; el más alto es 'Gestionado'",
+      "d": "6 niveles; el más alto es 'Inicial'"
+    },
+    "ans": "b",
+    "exp": "Existen 5 niveles de madurez (basados en CMM/SEI): Inicial, Gestionado, Definido, Gestionado Cuantitativamente y En optimización (Nivel 5, 'best in class', preparación muy alta).",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. 5 niveles; el más alto es 'En optimización' (best in class)"
+  },
+  {
+    "n": 27,
+    "q": "En la supervisión BASADA en agentes, ¿cómo se denomina el proceso de instalar la capa ligera de software que recopila telemetría en el host?",
+    "opts": {
+      "a": "Instrumentación",
+      "b": "Compilación",
+      "c": "Encapsulamiento",
+      "d": "Virtualización"
+    },
+    "ans": "a",
+    "exp": "En el monitoreo basado en agentes, el proceso de instalar el agente (capa ligera de software con sensores que capturan métricas) se llama instrumentación; ofrece mayor granularidad y captura en tiempo real.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "A. Instrumentación"
+  },
+  {
+    "n": 28,
+    "q": "¿Qué comando WMI (wmic) se usa para consultar la capacidad de la memoria RAM en Windows?",
+    "opts": {
+      "a": "wmic cpu get name",
+      "b": "wmic memorychip get capacity",
+      "c": "wmic os get caption",
+      "d": "wmic diskdrive list brief"
+    },
+    "ans": "b",
+    "exp": "El comando 'wmic memorychip get capacity' devuelve la capacidad de la RAM. 'wmic cpu get name' da el procesador, 'wmic os get caption' el SO, y 'wmic diskdrive list brief' los discos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. wmic memorychip get capacity"
+  },
+  {
+    "n": 29,
+    "q": "¿Cuál de las siguientes describe mejor el monitoreo de infraestructura?",
+    "opts": {
+      "a": "Un proceso puntual que se ejecuta una vez al año",
+      "b": "Un proceso de extremo a extremo que sigue parámetros críticos en dispositivos físicos y virtuales para optimizar el rendimiento y reducir el tiempo de inactividad",
+      "c": "Una técnica exclusiva de las bases de datos",
+      "d": "Un método de cifrado de datos"
+    },
+    "ans": "b",
+    "exp": "El monitoreo de infraestructura es un proceso de extremo a extremo que sigue parámetros críticos en dispositivos físicos y virtuales (TI/TO/TC), aportando rendimiento óptimo, menor inactividad y gestión proactiva de fallos.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Un proceso de extremo a extremo que sigue parámetros críticos en dispositivos físicos y virtuales para optimizar el rendimiento y reducir el tiempo de inactividad"
+  },
+  {
+    "n": 30,
+    "q": "Dentro de la ciber-resiliencia, la capacidad de RECUPERAR está asociada principalmente a:",
+    "opts": {
+      "a": "Predecir y prevenir compromisos",
+      "b": "Restaurar las funciones críticas del negocio tras un ataque exitoso, usando RTO y RPO",
+      "c": "Rediseñar procesos para minimizar impactos futuros",
+      "d": "Contener o derrotar al atacante durante el ataque"
+    },
+    "ans": "b",
+    "exp": "Recuperar (continuidad del negocio) busca restaurar las funciones críticas tras un ataque exitoso; sus requisitos clave son el RTO (Recovery Time Objective) y el RPO (Recovery Point Objective). Anticipar=prevenir, Resistir=contener, Evolucionar=rediseñar.",
+    "cat": "Módulo 2",
+    "problematic": false,
+    "answerLabel": "B. Restaurar las funciones críticas del negocio tras un ataque exitoso, usando RTO y RPO"
+  },
+
+  /* ===================== MÓDULO 3 ===================== */
+  {
+    "n": 31,
+    "q": "¿Qué significa la sigla ITIL?",
+    "opts": {
+      "a": "International Technology Implementation Library",
+      "b": "Information Technology Infrastructure Library",
+      "c": "Integrated Technical Information Layer",
+      "d": "Information Transfer and Interface Language"
+    },
+    "ans": "b",
+    "exp": "ITIL = Information Technology Infrastructure Library (Biblioteca de Infraestructura de Tecnologías de la Información): metodología de buenas prácticas para la gestión de servicios de TI.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Information Technology Infrastructure Library"
+  },
+  {
+    "n": 32,
+    "q": "¿Cuál es el objetivo principal de ITIL?",
+    "opts": {
+      "a": "Desarrollar software a medida",
+      "b": "Asegurar una gestión eficaz de los procesos y garantizar una buena experiencia (calidad y satisfacción) al cliente",
+      "c": "Fabricar hardware de servidores",
+      "d": "Diseñar topologías de red físicas"
+    },
+    "ans": "b",
+    "exp": "El objetivo principal de ITIL es asegurar una gestión eficaz de los procesos de TI y garantizar una buena experiencia al cliente, con calidad, satisfacción, seguridad y confiabilidad.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Asegurar una gestión eficaz de los procesos y garantizar una buena experiencia (calidad y satisfacción) al cliente"
+  },
+  {
+    "n": 33,
+    "q": "En ITIL V3, ¿cuál es el libro del ciclo de vida del servicio considerado 'el más extendido', que trata la gestión de eventos, incidentes y problemas en producción?",
+    "opts": {
+      "a": "Estrategia del Servicio (Service Strategy)",
+      "b": "Diseño del Servicio (Service Design)",
+      "c": "Operación del Servicio (Service Operation)",
+      "d": "Mejora Continua (Continual Service Improvement)"
+    },
+    "ans": "c",
+    "exp": "La Operación del Servicio (Service Operation) es el libro más extendido de ITIL V3; trata la operación en producción, centrándose en la gestión de eventos, incidentes y problemas.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "C. Operación del Servicio (Service Operation)"
+  },
+  {
+    "n": 34,
+    "q": "¿Cuáles son los 4 niveles de certificación de ITIL?",
+    "opts": {
+      "a": "Básico, Medio, Avanzado y Profesional",
+      "b": "Foundation, Intermediate, Expert y Master",
+      "c": "Junior, Senior, Líder y Director",
+      "d": "Inicial, Gestionado, Definido y Optimizado"
+    },
+    "ans": "b",
+    "exp": "La formación ITIL tiene 4 niveles: Foundation (básico), Intermediate, Expert y Master (este último exige demostrar implementación exitosa y años de experiencia).",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Foundation, Intermediate, Expert y Master"
+  },
+  {
+    "n": 35,
+    "q": "¿En qué capa del modelo OSI opera el protocolo SNMP y bajo qué RFC fue definido?",
+    "opts": {
+      "a": "Capa de transporte; RFC 791",
+      "b": "Capa de aplicación (capa 7); RFC 1157",
+      "c": "Capa de red; RFC 768",
+      "d": "Capa de enlace; RFC 826"
+    },
+    "ans": "b",
+    "exp": "SNMP (Simple Network Management Protocol) es un protocolo de capa de aplicación (capa 7 del modelo OSI), definido por la IAB en el RFC 1157, parte del conjunto TCP/IP.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Capa de aplicación (capa 7); RFC 1157"
+  },
+  {
+    "n": 36,
+    "q": "¿Qué puertos UDP utiliza SNMP (para solicitudes del agente y para los traps al manager)?",
+    "opts": {
+      "a": "UDP 80 y 443",
+      "b": "UDP 20 y 21",
+      "c": "UDP 161 y 162",
+      "d": "UDP 67 y 68"
+    },
+    "ans": "c",
+    "exp": "SNMP usa UDP 161 (consultas al agente) y UDP 162 (traps/notificaciones hacia el manager).",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "C. UDP 161 y 162"
+  },
+  {
+    "n": 37,
+    "q": "En SNMP, ¿qué comando se utiliza para configurar o modificar el valor de una variable en un dispositivo gestionado?",
+    "opts": {
+      "a": "GET",
+      "b": "GET-NEXT",
+      "c": "SET",
+      "d": "TRAP"
+    },
+    "ans": "c",
+    "exp": "El comando SET configura un valor o ejecuta una acción (administración). GET lee, GET-NEXT obtiene el siguiente valor y TRAP es una notificación no solicitada del agente.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "C. SET"
+  },
+  {
+    "n": 38,
+    "q": "¿Qué es la MIB en el contexto de SNMP?",
+    "opts": {
+      "a": "El protocolo de transporte usado por SNMP",
+      "b": "Una base de datos jerárquica (árbol) que define todas las variables (OIDs) que un agente puede monitorear o configurar",
+      "c": "El servidor de correo de la red",
+      "d": "La dirección física de la tarjeta de red"
+    },
+    "ans": "b",
+    "exp": "La MIB (Management Information Base) es una base de datos jerárquica en forma de árbol que define las variables (OIDs) que un agente puede monitorear o configurar; funciona como un 'diccionario' del dispositivo.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Una base de datos jerárquica (árbol) que define todas las variables (OIDs) que un agente puede monitorear o configurar"
+  },
+  {
+    "n": 39,
+    "q": "¿Qué tipo de respaldo copia únicamente los datos que han cambiado desde el último respaldo COMPLETO?",
+    "opts": {
+      "a": "Respaldo incremental",
+      "b": "Respaldo diferencial",
+      "c": "Respaldo espejo",
+      "d": "Respaldo completo"
+    },
+    "ans": "b",
+    "exp": "El respaldo diferencial copia los cambios desde el último respaldo completo (para restaurar basta el último completo + el último diferencial). El incremental copia los cambios desde el último respaldo, sea completo o incremental.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Respaldo diferencial"
+  },
+  {
+    "n": 40,
+    "q": "¿Qué representa el RPO (Recovery Point Objective)?",
+    "opts": {
+      "a": "El tiempo aceptable para recuperar el servicio",
+      "b": "La cantidad máxima de pérdida de datos aceptable tras un incidente",
+      "c": "El número de discos en un RAID",
+      "d": "El presupuesto del proyecto de respaldo"
+    },
+    "ans": "b",
+    "exp": "El RPO (Recovery Point Objective / Objetivo de Punto de Recuperación) es la cantidad máxima de pérdida de datos aceptable tras un incidente. El RTO, en cambio, es el tiempo aceptable para recuperar el servicio.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. La cantidad máxima de pérdida de datos aceptable tras un incidente"
+  },
+  {
+    "n": 41,
+    "q": "¿Cuál de las siguientes afirmaciones es CORRECTA respecto a RAID y respaldos?",
+    "opts": {
+      "a": "Un RAID es equivalente a un backup completo",
+      "b": "Un RAID NO es un backup: da redundancia/disponibilidad, pero no protege ante borrado o desastre",
+      "c": "El RAID reemplaza la necesidad de copias de seguridad",
+      "d": "Solo el RAID 0 sirve como respaldo"
+    },
+    "ans": "b",
+    "exp": "Un RAID NO es un backup. El RAID brinda redundancia y disponibilidad ante el fallo de un disco, pero no protege ante borrado accidental, corrupción, ransomware o desastres; por eso se necesitan respaldos.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Un RAID NO es un backup: da redundancia/disponibilidad, pero no protege ante borrado o desastre"
+  },
+  {
+    "n": 42,
+    "q": "En la convergencia TI/TO, ¿cuál es la prioridad de la tríada de seguridad en los entornos de Tecnología Operacional (TO)?",
+    "opts": {
+      "a": "Confidencialidad > Integridad > Disponibilidad",
+      "b": "Disponibilidad > Integridad > Confidencialidad",
+      "c": "Integridad > Confidencialidad > Disponibilidad",
+      "d": "Las tres tienen exactamente la misma prioridad"
+    },
+    "ans": "b",
+    "exp": "En TO (sistemas industriales) la prioridad se invierte respecto a TI: Disponibilidad > Integridad > Confidencialidad (A-I-C), porque lo crítico es que el proceso no se detenga. En TI es Confidencialidad > Integridad > Disponibilidad (C-I-A).",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Disponibilidad > Integridad > Confidencialidad"
+  },
+  {
+    "n": 43,
+    "q": "¿Cuál es la secuencia correcta de los 4 mensajes del proceso DORA de DHCP?",
+    "opts": {
+      "a": "Request → Offer → Discover → Acknowledge",
+      "b": "Discover → Offer → Request → Acknowledge",
+      "c": "Offer → Discover → Acknowledge → Request",
+      "d": "Acknowledge → Request → Offer → Discover"
+    },
+    "ans": "b",
+    "exp": "El proceso DHCP (DORA) es: DISCOVER (cliente busca servidor) → OFFER (servidor ofrece IP) → REQUEST (cliente solicita la IP) → ACKNOWLEDGE (servidor confirma).",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Discover → Offer → Request → Acknowledge"
+  },
+  {
+    "n": 44,
+    "q": "¿Qué puertos UDP utiliza el protocolo DHCP (servidor y cliente)?",
+    "opts": {
+      "a": "UDP 161 (servidor) y 162 (cliente)",
+      "b": "UDP 53 (servidor) y 54 (cliente)",
+      "c": "UDP 67 (servidor) y 68 (cliente)",
+      "d": "UDP 80 (servidor) y 443 (cliente)"
+    },
+    "ans": "c",
+    "exp": "DHCP usa UDP 67 en el servidor y UDP 68 en el cliente. Es un protocolo no orientado a conexión (UDP).",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "C. UDP 67 (servidor) y 68 (cliente)"
+  },
+  {
+    "n": 45,
+    "q": "¿Cuál es la función principal del DNS (Domain Name System)?",
+    "opts": {
+      "a": "Asignar direcciones IP de forma dinámica",
+      "b": "Traducir nombres de dominio (ej. espn.com) a direcciones IP",
+      "c": "Cifrar el tráfico de la red",
+      "d": "Monitorear dispositivos de red"
+    },
+    "ans": "b",
+    "exp": "El DNS es el 'directorio telefónico de Internet': traduce nombres de dominio legibles (ej. espn.com) a direcciones IP, para que los navegadores puedan cargar los recursos sin memorizar IPs.",
+    "cat": "Módulo 3",
+    "problematic": false,
+    "answerLabel": "B. Traducir nombres de dominio (ej. espn.com) a direcciones IP"
+  },
+
+  /* ===================== LABORATORIOS 3 y 4 ===================== */
+  {
+    "n": 46,
+    "q": "¿Qué significa GPO en el laboratorio de Active Directory?",
+    "opts": {
+      "a": "General Policy Override",
+      "b": "Group Policy Object (Objeto de Directiva de Grupo)",
+      "c": "Global Permission Order",
+      "d": "Generic Process Operation"
+    },
+    "ans": "b",
+    "exp": "GPO = Group Policy Object (Objeto de Directiva de Grupo): permite gestionar de forma centralizada la configuración de usuarios y equipos en un dominio de Active Directory.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. Group Policy Object (Objeto de Directiva de Grupo)"
+  },
+  {
+    "n": 47,
+    "q": "¿Qué consola/herramienta se utiliza para administrar las directivas de grupo (GPO) en el controlador de dominio?",
+    "opts": {
+      "a": "gpmc.msc (Group Policy Management)",
+      "b": "wbadmin",
+      "c": "ipconfig",
+      "d": "regedit"
+    },
+    "ans": "a",
+    "exp": "Las GPO se administran con la consola 'Group Policy Management' (gpmc.msc) en el controlador de dominio. wbadmin es para Windows Server Backup.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "A. gpmc.msc (Group Policy Management)"
+  },
+  {
+    "n": 48,
+    "q": "En el laboratorio de GPO, ¿a qué elemento de Active Directory se vincula (link) una GPO para que aplique a los equipos cliente?",
+    "opts": {
+      "a": "Al Bosque (Forest)",
+      "b": "A una Unidad Organizativa (OU)",
+      "c": "A un objeto de tipo impresora",
+      "d": "A la dirección MAC del equipo"
+    },
+    "ans": "b",
+    "exp": "En el laboratorio se crea la GPO y se vincula a la Unidad Organizativa (OU) donde están los equipos cliente, mediante 'Crear un GPO en este dominio y vincularlo aquí'.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. A una Unidad Organizativa (OU)"
+  },
+  {
+    "n": 49,
+    "q": "En el laboratorio, ¿cuál es el nombre del dominio configurado en Active Directory?",
+    "opts": {
+      "a": "udemedellin.local",
+      "b": "infraestructura.tecnologica",
+      "c": "campusvivo.edu",
+      "d": "estacionudem.com"
+    },
+    "ans": "b",
+    "exp": "El dominio del laboratorio es 'infraestructura.tecnologica', sobre un servidor Windows Server 2019 con privilegios de administrador.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. infraestructura.tecnologica"
+  },
+  {
+    "n": 50,
+    "q": "Al crear un usuario en Active Directory, ¿qué opción se habilita para que su contraseña no caduque?",
+    "opts": {
+      "a": "User must change password at next logon",
+      "b": "Account is disabled",
+      "c": "Password never expires",
+      "d": "User cannot change password"
+    },
+    "ans": "c",
+    "exp": "Para que la contraseña no caduque se habilita la opción 'Password never expires' al crear el objeto tipo User en Active Directory Users and Computers.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "C. Password never expires"
+  },
+  {
+    "n": 51,
+    "q": "En el laboratorio de Backup, ¿cómo se agrega Windows Server Backup en Windows Server?",
+    "opts": {
+      "a": "Como un Rol del servidor (Server Role)",
+      "b": "Como una Característica (Feature), con 'Add roles and features'",
+      "c": "Descargándolo de la Microsoft Store",
+      "d": "Mediante una GPO"
+    },
+    "ans": "b",
+    "exp": "Windows Server Backup se instala como una Característica (Feature) mediante el asistente 'Add roles and features' del Server Manager, no como un rol.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. Como una Característica (Feature), con 'Add roles and features'"
+  },
+  {
+    "n": 52,
+    "q": "¿Cuál es la consola/aplicación de línea de comandos asociada a Windows Server Backup?",
+    "opts": {
+      "a": "gpmc.msc",
+      "b": "wbadmin",
+      "c": "netstat",
+      "d": "diskpart"
+    },
+    "ans": "b",
+    "exp": "La herramienta de Windows Server Backup se basa en 'wbadmin'; desde Tools del Server Manager se abre 'Windows Server Backup'.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. wbadmin"
+  },
+  {
+    "n": 53,
+    "q": "Durante el respaldo, Windows Server Backup utiliza una tecnología que permite copiar datos aunque estén en uso. ¿Cuál es?",
+    "opts": {
+      "a": "VSS (Volume Shadow Copy / Copia de Sombra de Volumen)",
+      "b": "DHCP",
+      "c": "NetFlow",
+      "d": "LDAP"
+    },
+    "ans": "a",
+    "exp": "Windows Server Backup usa VSS (Volume Shadow Copy Service), realizando un 'VSS Copy Backup' que permite respaldar volúmenes incluso mientras están en uso.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "A. VSS (Volume Shadow Copy / Copia de Sombra de Volumen)"
+  },
+  {
+    "n": 54,
+    "q": "En el laboratorio, ¿mediante qué protocolo/forma se accede a la carpeta compartida (recurso de red) usando la ruta \\\\192.168.1.2?",
+    "opts": {
+      "a": "FTP",
+      "b": "SMB (carpetas compartidas)",
+      "c": "HTTP",
+      "d": "SSH"
+    },
+    "ans": "b",
+    "exp": "El recurso compartido se accede por SMB, ejecutando la ruta UNC \\\\192.168.1.2 desde la opción 'Ejecutar' de Windows.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. SMB (carpetas compartidas)"
+  },
+  {
+    "n": 55,
+    "q": "En el checklist del laboratorio de Backup, ¿cuál es la dirección IP del servidor (Windows Server 2019)?",
+    "opts": {
+      "a": "192.168.1.2 / 255.255.255.0",
+      "b": "192.168.1.1 / 255.255.255.0",
+      "c": "10.20.30.1 / 255.255.255.0",
+      "d": "169.254.0.1 / 255.255.0.0"
+    },
+    "ans": "b",
+    "exp": "El servidor tiene IP 192.168.1.1 (máscara 255.255.255.0) y la estación Windows 10 tiene 192.168.1.2; ambos firewalls abajo, tarjeta de red interna de VirtualBox.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. 192.168.1.1 / 255.255.255.0"
+  },
+  {
+    "n": 56,
+    "q": "En el asistente de respaldo (Backup Once Wizard), ¿qué diferencia hay entre las opciones 'Full server' y 'Custom'?",
+    "opts": {
+      "a": "'Full server' respalda todo el servidor; 'Custom' permite elegir volúmenes o carpetas específicas",
+      "b": "'Full server' es más rápido y 'Custom' cifra los datos",
+      "c": "Son idénticas",
+      "d": "'Custom' respalda todo y 'Full server' solo el sistema operativo"
+    },
+    "ans": "a",
+    "exp": "'Full server' respalda todos los datos, aplicaciones y estado del sistema; 'Custom' permite elegir volúmenes o carpetas concretas (en el lab se selecciona C:\\TEMP).",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "A. 'Full server' respalda todo el servidor; 'Custom' permite elegir volúmenes o carpetas específicas"
+  },
+  {
+    "n": 57,
+    "q": "Al guardar el respaldo en otro equipo de la red, ¿qué tipo de destino se selecciona en 'Specify Destination Type'?",
+    "opts": {
+      "a": "Local drives",
+      "b": "Remote shared folder (carpeta compartida remota, ruta UNC)",
+      "c": "Cloud storage",
+      "d": "Tape drive"
+    },
+    "ans": "b",
+    "exp": "Para respaldar en otro equipo se elige 'Remote shared folder' e indica la ruta UNC (ej. \\\\192.168.1.2\\restauracion server). Se crea la carpeta WindowsImageBackup en el destino.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. Remote shared folder (carpeta compartida remota, ruta UNC)"
+  },
+  {
+    "n": 58,
+    "q": "En el asistente de recuperación (Recovery Wizard), al elegir 'Select Recovery Type', ¿cuál de estas NO es una opción de tipo de recuperación?",
+    "opts": {
+      "a": "Files and folders (archivos y carpetas)",
+      "b": "Volumes (volúmenes)",
+      "c": "System state (estado del sistema)",
+      "d": "Active Directory replication"
+    },
+    "ans": "d",
+    "exp": "Los tipos de recuperación son: Files and folders, Hyper-V, Volumes, Applications y System state. 'Active Directory replication' no es una opción del asistente.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "D. Active Directory replication"
+  },
+  {
+    "n": 59,
+    "q": "En 'Specify Recovery Options', si se quiere que los archivos recuperados reemplacen a los existentes en el destino, ¿qué opción se elige?",
+    "opts": {
+      "a": "Create copies so that you have both versions",
+      "b": "Overwrite the existing versions with the recovered versions (sobrescribir)",
+      "c": "Do not recover the items that already exist",
+      "d": "Skip recovery"
+    },
+    "ans": "b",
+    "exp": "Se habilita 'Overwrite the existing versions with the recovered versions' para que los archivos recuperados sobrescriban los existentes. También puede habilitarse restaurar los permisos ACL.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. Overwrite the existing versions with the recovered versions (sobrescribir)"
+  },
+  {
+    "n": 60,
+    "q": "Al respaldar en una carpeta compartida remota, ¿qué hace la opción de control de acceso 'Inherit'?",
+    "opts": {
+      "a": "Hace el respaldo accesible solo al usuario cuyas credenciales se indican",
+      "b": "Hace el respaldo accesible a todos los que tienen acceso a la carpeta compartida (hereda permisos)",
+      "c": "Cifra el respaldo con una contraseña",
+      "d": "Elimina los permisos NTFS de la carpeta"
+    },
+    "ans": "b",
+    "exp": "La opción 'Inherit' hace que el respaldo sea accesible a todos los que tengan acceso a la carpeta compartida remota (hereda los permisos). 'Do not inherit' lo restringe solo al usuario de las credenciales indicadas.",
+    "cat": "Laboratorios",
+    "problematic": false,
+    "answerLabel": "B. Hace el respaldo accesible a todos los que tienen acceso a la carpeta compartida (hereda permisos)"
+  }
+];
+    let activeQuestions = [...allQuestions];
+    let index = 0;
+    let answers = {};
+    let wrongReview = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function letterName(letter) { return String(letter || '').toUpperCase(); }
+
+    function render() {
+      if (activeQuestions.length === 0) {
+        $('qnum').textContent = 'Sin preguntas';
+        $('cat').textContent = 'Filtro';
+        $('question').textContent = 'No hay preguntas para este filtro o no tienes falladas todavía.';
+        $('options').innerHTML = '';
+        $('feedback').className = 'feedback';
+        $('feedback').innerHTML = '';
+        updateStats();
+        return;
+      }
+      if (index < 0) index = 0;
+      if (index >= activeQuestions.length) index = activeQuestions.length - 1;
+      const q = activeQuestions[index];
+      $('qnum').textContent = `Pregunta ${q.n} · ${index + 1}/${activeQuestions.length}`;
+      $('cat').textContent = q.cat;
+      $('question').textContent = q.q;
+      const userAnswer = answers[q.n];
+      $('options').innerHTML = Object.entries(q.opts).map(([letter, text]) => {
+        let cls = 'option';
+        if (userAnswer) {
+          if (!q.problematic && letter === q.ans) cls += ' correct';
+          else if (letter === userAnswer && letter !== q.ans) cls += ' wrong';
+          else if (q.problematic && letter === userAnswer) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-letter="${letter}" ${userAnswer ? 'disabled' : ''}><span class="letter">${letterName(letter)}</span>${escapeHtml(text)}</button>`;
+      }).join('');
+      document.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => choose(btn.dataset.letter)));
+
+      if (userAnswer) showFeedback(q, userAnswer, false);
+      else {
+        $('feedback').className = 'feedback';
+        $('feedback').innerHTML = '';
+      }
+      updateStats();
+    }
+
+    function choose(letter) {
+      const q = activeQuestions[index];
+      answers[q.n] = letter;
+      render();
+    }
+
+    function showFeedback(q, selected, forceReveal=false) {
+      const fb = $('feedback');
+      let cls = 'feedback show ';
+      let html = '';
+      if (q.problematic) {
+        cls += 'warn';
+        html = `<strong>Pregunta mal planteada.</strong><br>Ninguna opción visible es plenamente correcta. La clave conceptual es: <span class="problem">${escapeHtml(q.answerLabel)}</span><br><br>${escapeHtml(q.exp)}`;
+      } else if (forceReveal && !selected) {
+        cls += 'ok';
+        html = `<strong>Respuesta correcta:</strong> <span class="answer">${escapeHtml(q.answerLabel)}</span><br><br>${escapeHtml(q.exp)}`;
+      } else if (selected === q.ans) {
+        cls += 'ok';
+        html = `<strong>Correcto.</strong> <span class="answer">${escapeHtml(q.answerLabel)}</span><br><br>${escapeHtml(q.exp)}`;
+      } else {
+        cls += 'bad';
+        const chosenText = q.opts[selected] ? `${letterName(selected)}. ${q.opts[selected]}` : 'No seleccionada';
+        html = `<strong>Incorrecto.</strong><br>Tu respuesta: ${escapeHtml(chosenText)}<br>Correcta: <span class="answer">${escapeHtml(q.answerLabel)}</span><br><br>${escapeHtml(q.exp)}`;
+      }
+      fb.className = cls;
+      fb.innerHTML = html;
+    }
+
+    function updateStats() {
+      let answered = 0, correct = 0, wrong = 0;
+      for (const q of allQuestions) {
+        const a = answers[q.n];
+        if (!a) continue;
+        answered++;
+        if (!q.problematic && a === q.ans) correct++;
+        else wrong++;
+      }
+      $('answered').textContent = answered;
+      $('correct').textContent = correct;
+      $('wrong').textContent = wrong;
+      $('score').textContent = answered ? `${Math.round((correct / answered) * 100)}%` : '0%';
+    }
+
+    function applyFilter() {
+      const cat = $('categoryFilter').value;
+      activeQuestions = allQuestions.filter(q => cat === 'Todos' || q.cat === cat);
+      wrongReview = false;
+      index = 0;
+      render();
+    }
+
+    function shuffleActive() {
+      for (let i = activeQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+      }
+      index = 0;
+      render();
+    }
+
+    function reviewWrong() {
+      activeQuestions = allQuestions.filter(q => answers[q.n] && (q.problematic || answers[q.n] !== q.ans));
+      wrongReview = true;
+      index = 0;
+      render();
+    }
+
+    function resetAll() {
+      answers = {};
+      activeQuestions = [...allQuestions];
+      $('categoryFilter').value = 'Todos';
+      wrongReview = false;
+      index = 0;
+      render();
+    }
+
+    function fillTable() {
+      const tbody = document.querySelector('#answerTable tbody');
+      tbody.innerHTML = allQuestions.map(q => `
+        <tr>
+          <td><strong>${q.n}</strong></td>
+          <td>${escapeHtml(q.cat)}</td>
+          <td>${escapeHtml(q.q)}</td>
+          <td>${q.problematic ? `<span class="problem">${escapeHtml(q.answerLabel)}</span>` : `<span class="answer">${escapeHtml(q.answerLabel)}</span>`}</td>
+          <td>${escapeHtml(q.exp)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    $('nextBtn').addEventListener('click', () => { index = (index + 1) % Math.max(activeQuestions.length, 1); render(); });
+    $('prevBtn').addEventListener('click', () => { index = (index - 1 + Math.max(activeQuestions.length, 1)) % Math.max(activeQuestions.length, 1); render(); });
+    $('revealBtn').addEventListener('click', () => { if (activeQuestions.length) showFeedback(activeQuestions[index], answers[activeQuestions[index].n], true); });
+    $('categoryFilter').addEventListener('change', applyFilter);
+    $('shuffleBtn').addEventListener('click', shuffleActive);
+    $('wrongOnlyBtn').addEventListener('click', reviewWrong);
+    $('resetBtn').addEventListener('click', resetAll);
+
+    fillTable();
+    render();
+  </script>
+</body>
+</html>
